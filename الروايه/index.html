@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> عكس عقارب الساعة</title>
+    <style>
+        :root {
+            --background-image: url('image/1عكس\ عقارب\ الساعه.png'); /* يمكن تغيير هذا لأي صورة خلفية */
+            --primary-color: #ffffff; /* لون النص الرئيسي */
+            --secondary-color: #25154d; /* لون العناصر الثانوية */
+            --font-family: 'Arial', sans-serif; /* خط النص */
+            --age: 100; /* العمر الابتدائي */
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: var(--font-family);
+            color: var(--primary-color);
+            overflow-x: hidden;
+        }
+
+        .hero {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            background: var(--background-image) no-repeat center center/cover;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background-color: #000000; /* صندوق أسود كخلفية إذا لم تكن الصورة متوفرة */
+        }
+
+        .novel-title {
+            font-size: 5rem;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .captions {
+            font-size: 1.5rem;
+            text-align: center;
+            min-height: 50px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            white-space: nowrap; /* لمنع الانقسام إلى أسطر */
+        }
+
+        .clocks {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .clock {
+            position: absolute;
+            transition: opacity 1s ease; /* انتقال سلس للظهور/الاختفاء */
+        }
+
+        .age-input-section {
+            position: relative;
+            width: 100%;
+            padding: 20px;
+            background-color: rgb(0, 0, 0);
+            text-align: center;
+        }
+
+        .age-input-section input {
+            padding: 10px;
+            font-size: 1rem;
+            margin: 0 10px;
+        }
+
+        .age-input-section button {
+            padding: 10px 20px;
+            font-size: 1rem;
+            background-color:#5e6166;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        .products {
+            position: relative;
+            width: 100%;
+            padding: 20px;
+            background-color:#000000;
+            display: flex;
+            overflow-x: auto;
+            gap: 20px;
+        }
+
+        .product {
+            min-width: 200px;
+            text-align: center;
+            background-color: rgba(255,255,255,0.1);
+            padding: 10px;
+            border-radius: 10px;
+        }
+
+        .product img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 5px;
+        }
+
+        .product h3 {
+            margin: 10px 0;
+        }
+
+        .product p {
+            margin: 5px 0;
+        }
+
+        .buy-btn {
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            padding: 10px;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        .age-display {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            background-color:transparent;
+            color: white;
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 1.2rem;
+        }
+
+        .message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: rgba(0,0,0,0.9);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            font-size: 1.2rem;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        .message.show {
+            opacity: 1;
+        }
+    </style>
+    <style>
+.products {
+    display: flex;
+    flex-wrap: wrap;      /* خلي المنتجات تنزل لصف جديد لو مفيش مساحة */
+    gap: 20px;            /* المسافة بين المنتجات */
+    justify-content: center; /* تحطهم في النص أفقياً */
+}
+
+.product {
+    background-color: rgba(255, 255, 255, 0.1);
+    padding: 10px;
+    border-radius: 10px;
+    width: 200px;          /* كل منتج هيبقى ثابت الحجم بدل العرض كله */
+    text-align: center;
+}
+
+.product img {
+    width: 100%;           /* الصورة تمتد على مساحة المنتج */
+    height: 150px;
+    object-fit: cover;
+    border-radius: 5px;
+}
+</style>
+</head>
+<body>
+    <div class="hero">
+        <h3 class="novel-title" id="novel-title">  كاتساروس</h3> <!-- يمكن تغيير الاسم هنا -->
+        <div class="captions" id="captions"></div>
+        <div class="clocks" id="clocks"></div>
+    </div>
+    <div class="age-input-section">
+        ما هو عمرك؟ <input id="age-input" type="number" placeholder="أدخل عمرك"> <button id="set-age">أضف العمر</button>
+    </div>
+    <div class="products" id="products">
+        <!-- المنتجات يمكن إضافتها أو تعديلها هنا -->
+        
+        <div class="product" data-price="2">
+            <img src="Image/Car.jpg" alt="Car">
+            <h3>Car</h3>
+            <p>السعر:2 سنه</p>
+            <button class="buy-btn">اشتري</button>
+        </div>
+        <div class="product" data-price="5">
+            <img src="Image/House.jpg" alt="منتج 2">
+            <h3>House</h3>
+            <p>السعر: 5 سنوات</p>
+            <button class="buy-btn">اشتري</button>
+        </div>
+        <div class="product" data-price="5">
+            <img src="Image/House.jpg" alt="منتج 2">
+            <h3>House</h3>
+            <p>السعر: 5 سنوات</p>
+            <button class="buy-btn">اشتري</button>
+        </div>
+        <div class="product" data-price="5">
+            <img src="Image/House.jpg" alt="منتج 2">
+            <h3>House</h3>
+            <p>السعر: 5 سنوات</p>
+            <button class="buy-btn">اشتري</button>
+        </div>
+        <div class="product" data-price="5">
+            <img src="Image/House.jpg" alt="منتج 2">
+            <h3>House</h3>
+            <p>السعر: 5 سنوات</p>
+            <button class="buy-btn">اشتري</button>
+        </div>
+        <div class="product" data-price="5">
+            <img src="Image/House.jpg" alt="منتج 2">
+            <h3>House</h3>
+            <p>السعر: 5 سنوات</p>
+            <button class="buy-btn">اشتري</button>
+        </div>
+        <div class="product" data-price="5">
+            <img src="Image/House.jpg" alt="منتج 2">
+            <h3>House</h3>
+            <p>السعر: 5 سنوات</p>
+            <button class="buy-btn">اشتري</button>
+        </div>
+        <div class="product" data-price="5">
+            <img src="Image/House.jpg" alt="منتج 2">
+            <h3>House</h3>
+            <p>السعر: 5 سنوات</p>
+            <button class="buy-btn">اشتري</button>
+        </div>
+        <div class="product" data-price="5">
+            <img src="Image/House.jpg" alt="منتج 2">
+            <h3>House</h3>
+            <p>السعر: 5 سنوات</p>
+            <button class="buy-btn">اشتري</button>
+        </div>
+        <div class="product" data-price="5">
+            <img src="Image/House.jpg" alt="منتج 2">
+            <h3>House</h3>
+            <p>السعر: 5 سنوات</p>
+            <button class="buy-btn">اشتري</button>
+        </div>
+        <div class="product" data-price="5">
+            <img src="Image/House.jpg" alt="منتج 2">
+            <h3>House</h3>
+            <p>السعر: 5 سنوات</p>
+            <button class="buy-btn">اشتري</button>
+        </div>
+        <div class="product" data-price="5">
+            <img src="Image/House.jpg" alt="منتج 2">
+            <h3>House</h3>
+            <p>السعر: 5 سنوات</p>
+            <button class="buy-btn">اشتري</button>
+        </div>
+        <div class="product" data-price="5">
+            <img src="Image/House.jpg" alt="منتج 2">
+            <h3>House</h3>
+            <p>السعر: 5 سنوات</p>
+            <button class="buy-btn">اشتري</button>
+        </div>
+        <div class="product" data-price="2">
+            <img src="Image/I phone.webp" alt="منتج 3">
+            <h3> Iphone 17</h3>
+            <p>السعر:  2 سنة</p>
+            <button class="buy-btn">اشتري</button>
+        </div>
+        <div class="product" data-price="1">
+            <img src="Image/Ps5.jpg" alt="منتج 2">
+            <h3> Ps5</h3>
+            <p>السعر: 1 سنة</p>
+            <button class="buy-btn">اشتري</button>
+        </div>
+        <div class="product" data-price="1">
+            <img src="Image/Rolex.jpeg" alt="منتج 2">
+            <h3>House</h3>
+            <p>السعر: 1 سنة</p>
+            <button class="buy-btn">اشتري</button>
+        </div>
+        <div class="product" data-price="10">
+            <img src="Image/يخت.jpeg" alt="منتج 2">
+            <h3>House</h3>
+            <p>السعر: 10 سنوات</p>
+            <button class="buy-btn">اشتري</button>
+        </div>
+        <div class="product" data-price="5">
+            <img src="Image/House.jpg" alt="منتج 2">
+            <h3>House</h3>
+            <p>السعر: 5 سنوات</p>
+            <button class="buy-btn">اشتري</button>
+        </div>
+        <div class="product" data-price="5">
+            <img src="Image/House.jpg" alt="منتج 2">
+            <h3>House</h3>
+            <p>السعر: 5 سنوات</p>
+            <button class="buy-btn">اشتري</button>
+        </div>
+        <div class="product" data-price="5">
+            <img src="Image/House.jpg" alt="منتج 2">
+            <h3>House</h3>
+            <p>السعر: 5 سنوات</p>
+            <button class="buy-btn">اشتري</button>
+        </div>
+        <div class="product" data-price="5">
+            <img src="Image/House.jpg" alt="منتج 2">
+            <h3>House</h3>
+            <p>السعر: 5 سنوات</p>
+            <button class="buy-btn">اشتري</button>
+        </div>
+        <div class="product" data-price="5">
+            <img src="Image/House.jpg" alt="منتج 2">
+            <h3>House</h3>
+            <p>السعر: 5 سنوات</p>
+            <button class="buy-btn">اشتري</button>
+        </div>
+        <div class="product" data-price="5">
+            <img src="Image/House.jpg" alt="منتج 2">
+            <h3>House</h3>
+            <p>السعر: 5 سنوات</p>
+            <button class="buy-btn">اشتري</button>
+        </div>
+        
+        <!-- يمكن إضافة المزيد من المنتجات -->
+    </div>
+    <div class="age-display" id="age-display">عمرك : <span id="remaining-age">0</span> سنة</div>
+    <div class="message" id="message"></div>
+
+    <script>
+        // متغيرات قابلة للتعديل
+        const captions = [
+            "ليس كل من خالف الزمن نجا",
+            "لا يُقاس العُمر بالسنوات ، بل بعدد الأيام التي نجونا فيها من الموت",
+            "إن واجهت الصامتين ، فأنت لا تحارب جيشاً ، بل تقف أمام الموت نفسه",
+            "لا وقت للنهار ، فقط وجوه عبرت الزمن ، وعيون ترى نهايتك قبل أن تبدأ",
+            "إن ضللت الطريق يوماً ، لا تبحث عن الخروج ، ابحث أولاً عما فقدته حين دخلت"
+        ]; // الجمل الجديدة
+        let currentCaptionIndex = 0;
+        let currentCharIndex = 0;
+        let isTyping = true;
+        const captionsElement = document.getElementById('captions');
+        const typingSpeed = 100; // سرعة الكتابة (مللي ثانية لكل حرف)
+        const pauseAfterTyping = 2000; // توقف بعد الكتابة الكاملة (مللي ثانية)
+        const erasingSpeed = 50; // سرعة المسح (مللي ثانية لكل حرف)
+
+        function typeWriter() {
+            if (isTyping) {
+                // كتابة الحروف
+                if (currentCharIndex < captions[currentCaptionIndex].length) {
+                    captionsElement.textContent += captions[currentCaptionIndex].charAt(currentCharIndex);
+                    currentCharIndex++;
+                    setTimeout(typeWriter, typingSpeed);
+                } else {
+                    // انتهت الكتابة، انتظر ثم ابدأ المسح
+                    isTyping = false;
+                    setTimeout(typeWriter, pauseAfterTyping);
+                }
+            } else {
+                // مسح الحروف
+                if (currentCharIndex > 0) {
+                    captionsElement.textContent = captions[currentCaptionIndex].substring(0, currentCharIndex - 1);
+                    currentCharIndex--;
+                    setTimeout(typeWriter, erasingSpeed);
+                } else {
+                    // انتهى المسح، انتقل للجملة التالية
+                    isTyping = true;
+                    currentCaptionIndex = (currentCaptionIndex + 1) % captions.length;
+                    setTimeout(typeWriter, 500); // توقف قصير قبل البدء في الكتابة الجديدة
+                }
+            }
+        }
+        typeWriter(); // ابدأ التأثير
+
+        // إنشاء الساعات العشوائية
+        const clocksContainer = document.getElementById('clocks');
+        const numClocks = 5; // عدد الساعات، يمكن تغييره
+
+        for (let i = 0; i < numClocks; i++) {
+            const clock = document.createElement('canvas');
+            clock.className = 'clock';
+            const size = Math.random() * 100 + 50; // حجم عشوائي بين 50 و 150 بكسل
+            clock.width = size;
+            clock.height = size;
+            clock.style.top = Math.random() * 80 + 'vh'; // توزيع عشوائي
+            clock.style.left = Math.random() * 80 + 'vw';
+            clock.style.opacity = Math.random() > 0.5 ? 1 : 0; // بدء بظهور أو اختفاء عشوائي
+            clocksContainer.appendChild(clock);
+
+            const ctx = clock.getContext('2d');
+            function drawClock() {
+                ctx.clearRect(0, 0, size, size);
+                // قرص الساعة شفاف (لا نرسم الدائرة الخارجية)
+
+                const now = new Date();
+                const seconds = now.getSeconds();
+                const minutes = now.getMinutes();
+                const hours = now.getHours() % 12;
+
+                // تحريك العقارب بالعكس (عكس اتجاه عقارب الساعة)
+                const secAngle = (seconds * 6) * -1; // عكس
+                const minAngle = (minutes * 6 + seconds * 0.1) * -1;
+                const hourAngle = (hours * 30 + minutes * 0.5) * -1;
+
+                // إعداد التوهج الأزرق
+                ctx.shadowColor = 'blue';
+                ctx.shadowBlur = 10;
+
+                // رسم العقارب بالأزرق
+                ctx.save();
+                ctx.translate(size / 2, size / 2);
+                ctx.rotate(secAngle * Math.PI / 180);
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.lineTo(0, -size * 0.35);
+                ctx.strokeStyle = 'white';
+                ctx.lineWidth = 1;
+                ctx.stroke();
+                ctx.restore();
+
+                ctx.save();
+                ctx.translate(size / 2, size / 2);
+                ctx.rotate(minAngle * Math.PI / 180);
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.lineTo(0, -size * 0.3);
+                ctx.strokeStyle = 'white';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                ctx.restore();
+
+                ctx.save();
+                ctx.translate(size / 2, size / 2);
+                ctx.rotate(hourAngle * Math.PI / 180);
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.lineTo(0, -size * 0.2);
+                ctx.strokeStyle = 'white';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+                ctx.restore();
+
+                // رسم الإطار الأزرق المتوهج
+                ctx.shadowColor = 'white';
+                ctx.shadowBlur = 10;
+                ctx.beginPath();
+                ctx.arc(size / 2, size / 2, size * 0.45, 0, 2 * Math.PI);
+                ctx.strokeStyle = 'white';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            }
+
+            setInterval(drawClock, 1000);
+            drawClock();
+
+            // تأثير الظهور والاختفاء العشوائي
+            setInterval(() => {
+                clock.style.opacity = Math.random() > 0.5 ? 1 : 0;
+                clock.style.top = Math.random() * 80 + 'vh'; // تغيير الموقع عشوائياً
+                clock.style.left = Math.random() * 80 + 'vw';
+            }, Math.random() * 5000 + 2000); // كل 2-7 ثوانٍ عشوائياً
+        }
+
+        // إدارة المنتجات والعمر
+        let userAge = 0; // العمر المدخل من المستخدم
+        const ageDisplay = document.getElementById('remaining-age');
+        const ageInput = document.getElementById('age-input');
+        const setAgeBtn = document.getElementById('set-age');
+        const messageDiv = document.getElementById('message');
+
+        // دالة لعرض الرسالة بدون زر OK
+        function showMessage(text) {
+            messageDiv.textContent = text;
+            messageDiv.classList.add('show');
+            setTimeout(() => {
+                messageDiv.classList.remove('show');
+            }, 3000); // تختفي بعد 3 ثوانٍ
+        }
+
+        // إضافة حدث للزر "أضف العمر"
+        setAgeBtn.addEventListener('click', function() {
+            const enteredAge = parseInt(ageInput.value);
+            if (!isNaN(enteredAge) && enteredAge > 0) {
+                userAge = enteredAge;
+                ageDisplay.textContent = userAge;
+                showMessage(`تم إضافة العمر: ${userAge} سنة`);
+            } else {
+                showMessage('يرجى إدخال عمر صحيح!');
+            }
+        });
+
+        // إدارة الشراء
+        document.querySelectorAll('.buy-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const product = this.parentElement;
+                const price = parseInt(product.dataset.price);
+                if (userAge >= price) {
+                    userAge -= price;
+                    ageDisplay.textContent = userAge;
+                    showMessage(`تم الشراء! عمرك المتبقي: ${userAge} سنة`);
+                } else {
+                    showMessage(' لقد أوشكت على الموت!');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
